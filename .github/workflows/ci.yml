@@ -22,21 +22,22 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python }}
+          activate-environment: true
       - name: Install OSMesa (headless rendering on Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libosmesa6
       - name: Install (inspect-robots from PyPI)
         run: uv pip install -e ".[dev]"
       - name: Registered with inspect-robots
-        run: uv run inspect-robots list | grep -E "mujoco_push|mujoco-push"
+        run: inspect-robots list | grep -E "mujoco_push|mujoco-push"
       - name: Lint and types
         run: |
-          uv run ruff check .
-          uv run ruff format --check .
-          uv run mypy
+          ruff check .
+          ruff format --check .
+          mypy
       - name: Tests (conformance kit, 100% coverage gate)
-        run: uv run pytest
+        run: pytest
       - name: Baseline over 200 seeded layouts
-        run: uv run python scripts/baseline.py 200
+        run: python scripts/baseline.py 200
       - name: End-to-end eval through the inspect-robots CLI
-        run: uv run inspect-robots run --task mujoco-push --policy mujoco_push_scripted --embodiment mujoco_push -E camera_size=0
+        run: inspect-robots run --task mujoco-push --policy mujoco_push_scripted --embodiment mujoco_push -E camera_size=0
