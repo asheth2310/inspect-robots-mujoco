@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "inspect-robots-mujoco"
+version = "0.1.0"
+description = "MuJoCo embodiments for Inspect Robots: real contact physics on a laptop, no GPU or robot."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+keywords = ["robotics", "mujoco", "inspect_robots", "vla", "evaluation", "benchmark"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = ["inspect-robots>=0.30", "mujoco>=3.1", "numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "mypy>=1.11", "ruff>=0.6"]
+
+[project.entry-points."inspect_robots.embodiments"]
+mujoco_push = "inspect_robots_mujoco:MujocoPushEmbodiment"
+
+[project.entry-points."inspect_robots.policies"]
+mujoco_push_scripted = "inspect_robots_mujoco:ScriptedPushPolicy"
+
+[project.entry-points."inspect_robots.tasks"]
+mujoco-push = "inspect_robots_mujoco:mujoco_push_task"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/inspect_robots_mujoco"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF", "D1"]
+ignore = ["B008", "D105", "D107"]  # same as inspect-robots core
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D1"]
+"scripts/**" = ["D1"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["mujoco.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "--cov=inspect_robots_mujoco --cov-report=term-missing --cov-fail-under=100"
