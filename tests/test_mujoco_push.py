@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pytest
 from inspect_robots import eval as run_eval
@@ -11,12 +13,16 @@ from inspect_robots.types import Action
 
 from inspect_robots_mujoco import MujocoPushEmbodiment, ScriptedPushPolicy, mujoco_push_task
 
+# GitHub macOS runners have no OpenGL context; CI sets this there to test physics only.
+RENDER = os.environ.get("MUJOCO_NO_RENDER") != "1"
+CAMERA = 32 if RENDER else 0
+
 SCENE = Scene(id="s", instruction="push the blue cube onto the green goal", init_seed=0)
 
 
 @pytest.fixture
 def env():
-    e = MujocoPushEmbodiment(camera_size=32)
+    e = MujocoPushEmbodiment(camera_size=CAMERA)
     yield e
     e.close()
 
@@ -51,8 +57,9 @@ def test_reset_is_seeded_and_observation_matches_spaces(env):
     c = env.reset(SCENE, seed=6)
     np.testing.assert_array_equal(a.state["cube_pos"], b.state["cube_pos"])
     assert not np.array_equal(a.state["cube_pos"], c.state["cube_pos"])
-    assert set(a.images) == {"front", "top"}
-    assert a.images["front"].shape == (32, 32, 3) and a.images["front"].dtype == np.uint8
+    if RENDER:
+        assert set(a.images) == {"front", "top"}
+        assert a.images["front"].shape == (32, 32, 3) and a.images["front"].dtype == np.uint8
     assert np.linalg.norm(a.state["goal_pos"] - a.state["cube_pos"][:2]) >= 0.10
     assert a.instruction == SCENE.instruction
     assert env.reset(SCENE).state["goal_pos"].shape == (2,)  # seed=None uses seed 0

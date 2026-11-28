@@ -17,6 +17,9 @@ jobs:
     env:
       MUJOCO_GL: ${{ matrix.os == 'ubuntu-latest' && 'osmesa' || '' }}
       PYOPENGL_PLATFORM: ${{ matrix.os == 'ubuntu-latest' && 'osmesa' || '' }}
+      # GitHub's macOS runners are VMs without an OpenGL context, so macOS CI
+      # checks physics, policy and CLI without cameras; Linux checks rendering too.
+      MUJOCO_NO_RENDER: ${{ matrix.os == 'macos-latest' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -36,7 +39,11 @@ jobs:
           ruff format --check .
           mypy
       - name: Tests (conformance kit, 100% coverage gate)
+        if: runner.os == 'Linux'
         run: pytest
+      - name: Tests without rendering (macOS runners have no OpenGL)
+        if: runner.os == 'macOS'
+        run: pytest --cov-fail-under=0
       - name: Baseline over 200 seeded layouts
         run: python scripts/baseline.py 200
       - name: End-to-end eval through the inspect-robots CLI

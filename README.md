@@ -72,6 +72,10 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run pytest                  # 100% coverage gate, same as inspect-robots core
 ```
 
+CI runs everything on Linux (Python 3.11 and 3.12, offscreen rendering via OSMesa) and the
+physics, policy, baseline and CLI checks on macOS. GitHub's macOS runners have no OpenGL context,
+so camera rendering on macOS is not exercised in CI.
+
 The suite checks the embodiment with `assert_embodiment_conformant` and
 `check_evaluation_interface` from `inspect_robots.conformance`, and runs a full `eval()` end to
 end.
