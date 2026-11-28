@@ -3,8 +3,8 @@
 import sys
 
 import numpy as np
-
 from inspect_robots.scene import Scene
+
 from inspect_robots_mujoco import INSTRUCTION, MujocoPushEmbodiment, ScriptedPushPolicy
 
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 50
@@ -29,3 +29,4 @@ print(
     f"success {len(steps_ok)}/{n}; steps mean {np.mean(steps_ok):.1f}, "
     f"median {np.median(steps_ok):.0f}, max {max(steps_ok)}; failed seeds {failures}"
 )
+sys.exit(0 if not failures else 1)

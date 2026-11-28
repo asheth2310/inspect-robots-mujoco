@@ -1,5 +1,7 @@
 # inspect-robots-mujoco
 
+[![CI](https://github.com/asheth2310/inspect-robots-mujoco/actions/workflows/ci.yml/badge.svg)](https://github.com/asheth2310/inspect-robots-mujoco/actions/workflows/ci.yml)
+
 MuJoCo embodiments for [Inspect Robots](https://github.com/robocurve/inspect-robots): evaluate
 policies against real contact physics on any laptop, with no GPU and no robot.
 
